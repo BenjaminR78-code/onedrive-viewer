@@ -430,6 +430,17 @@ function refreshCaption() {
     `${mIndex + 1} / ${media.length} — ${it.name}` + (rot ? ` · rotation ${rot}°` : '');
 }
 
+// HEIC/HEIF : le navigateur de la TV ne sait pas les afficher, on utilise la version convertie par Microsoft
+function isHeic(it) {
+  return /\.(heic|heif)$/i.test(it.name) || /heic|heif/i.test(it.file.mimeType || '');
+}
+
+function heicUrl(it) {
+  const th = it.thumbnails && it.thumbnails[0];
+  const t = th && (th.large || th.medium);
+  return t ? t.url : null;
+}
+
 function showMedia() {
   clearTimeout(slideTimer);
   rot = 0;
@@ -451,7 +462,12 @@ function showMedia() {
   } else {
     // Pas d'ancienne photo affichée pendant le chargement : l'image reste masquée jusqu'à l'orientation calculée
     img.removeAttribute('src');
-    loadOriented(it, url);
+    if (isHeic(it)) {
+      img.src = heicUrl(it) || url;
+      img.classList.remove('hidden');
+    } else {
+      loadOriented(it, url);
+    }
   }
   applyRotation();
   refreshCaption();
