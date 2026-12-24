@@ -392,6 +392,7 @@ async function loadOriented(it, url) {
   }
   applyRotation();
   refreshCaption();
+  img.classList.remove('hidden'); // affichage seulement quand l'orientation est correcte
 }
 
 function applyRotation() {
@@ -448,7 +449,8 @@ function showMedia() {
     vid.classList.remove('hidden');
     vid.play().catch(() => {});
   } else {
-    img.classList.remove('hidden');
+    // Pas d'ancienne photo affichée pendant le chargement : l'image reste masquée jusqu'à l'orientation calculée
+    img.removeAttribute('src');
     loadOriented(it, url);
   }
   applyRotation();
