@@ -101,34 +101,60 @@ async function getToken() {
   return null;
 }
 
-async function login() {
-  const dc = await postForm(`${AUTHORITY}/devicecode`, { client_id: CLIENT_ID, scope: SCOPE });
-  if (!dc.ok) throw new Error(dc.data.error_description || 'devicecode');
-  const d = dc.data;
+// Connexion web : code d'autorisation + PKCE (adapté aux navigateurs, sans saisie de code)
+const REDIRECT_URI = location.origin + location.pathname;
+const PKCE_KEY = 'od_pkce';
 
-  $('url').textContent = d.verification_uri;
-  $('code').textContent = d.user_code;
-  $('loginMsg').textContent = authNote;
-  show('login');
+function randomString(len) {
+  const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~';
+  const arr = new Uint8Array(len);
+  crypto.getRandomValues(arr);
+  let s = '';
+  for (let i = 0; i < len; i++) s += chars[arr[i] % chars.length];
+  return s;
+}
 
-  let wait = (d.interval || 5) * 1000;
-  const deadline = Date.now() + d.expires_in * 1000;
-  while (Date.now() < deadline) {
-    await sleep(wait);
-    const t = await postForm(`${AUTHORITY}/token`, {
-      grant_type: 'urn:ietf:params:oauth:grant-type:device_code',
-      client_id: CLIENT_ID,
-      device_code: d.device_code,
-    });
-    if (t.ok) {
-      saveTokens(t.data);
-      return;
-    }
-    if (t.data.error === 'authorization_pending') continue;
-    if (t.data.error === 'slow_down') { wait += 5000; continue; }
-    throw new Error(t.data.error_description || t.data.error);
-  }
-  throw new Error('Code expiré, relancez l’application.');
+function base64url(buf) {
+  const bytes = new Uint8Array(buf);
+  let s = '';
+  for (let i = 0; i < bytes.length; i++) s += String.fromCharCode(bytes[i]);
+  return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+
+// Envoie l'utilisateur sur la page de connexion Microsoft
+async function startLogin() {
+  const verifier = randomString(64);
+  const challenge = base64url(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier)));
+  const st = randomString(24);
+  sessionStorage.setItem(PKCE_KEY, JSON.stringify({ verifier, state: st }));
+  const q = encodeForm({
+    client_id: CLIENT_ID,
+    response_type: 'code',
+    redirect_uri: REDIRECT_URI,
+    response_mode: 'query',
+    scope: SCOPE,
+    code_challenge: challenge,
+    code_challenge_method: 'S256',
+    state: st,
+  });
+  location.href = `${AUTHORITY}/authorize?${q}`;
+}
+
+// Échange le code reçu contre des jetons
+async function finishLogin(code, st) {
+  const saved = JSON.parse(sessionStorage.getItem(PKCE_KEY) || 'null');
+  sessionStorage.removeItem(PKCE_KEY);
+  if (!saved || saved.state !== st) throw new Error('session de connexion invalide, rechargez la page.');
+  const res = await postForm(`${AUTHORITY}/token`, {
+    client_id: CLIENT_ID,
+    grant_type: 'authorization_code',
+    code: code,
+    redirect_uri: REDIRECT_URI,
+    code_verifier: saved.verifier,
+    scope: SCOPE,
+  });
+  if (!res.ok) throw new Error(res.data.error_description || res.data.error || 'échange du code');
+  saveTokens(res.data);
 }
 
 // ====== GRAPH ======
@@ -597,13 +623,27 @@ document.addEventListener('keydown', onKey);
 
 async function init() {
   try {
+    const params = new URLSearchParams(location.search);
+    if (params.get('error')) {
+      throw new Error(params.get('error_description') || params.get('error'));
+    }
+    if (params.get('code')) {
+      await finishLogin(params.get('code'), params.get('state'));
+      // Retire le code de l'adresse, pour ne pas le réutiliser au rechargement
+      history.replaceState(null, '', location.pathname);
+    }
     const token = await getToken();
-    if (!token) await login();
+    if (!token) {
+      $('loginMsg').textContent = authNote || 'Connexion à votre compte Microsoft…';
+      show('login');
+      await startLogin();
+      return;
+    }
     state.stack = [{ id: null, name: 'OneDrive' }];
     await openCurrent();
   } catch (e) {
     show('login');
-    $('loginMsg').textContent = 'Erreur : ' + e.message;
+    $('loginMsg').textContent = 'Erreur : ' + e.message + ' (rechargez la page pour recommencer)';
   }
 }
 
