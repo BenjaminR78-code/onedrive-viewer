@@ -1,0 +1,5 @@
+MISE EN PLACE
+1. GitHub : créer un dépôt public nommé onedrive-viewer, y déposer le contenu du dossier web/.
+2. GitHub : Settings > Pages > Source "Deploy from a branch", branche main, dossier /(root). L'appli sera sur https://VOTRE_UTILISATEUR.github.io/onedrive-viewer/
+3. Azure : Authentification > ajouter la plateforme "Application monopage" avec l'URI https://VOTRE_UTILISATEUR.github.io/onedrive-viewer/ (remplacer http://localhost si besoin).
+4. tv/index.html : remplacer VOTRE_UTILISATEUR par votre nom GitHub. Le dossier tv/ devient le paquet installé sur la TV (ares-package), avec appinfo.json et les icônes.

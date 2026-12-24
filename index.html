@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>OneDrive Viewer</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <section id="login" class="screen hidden">
+    <h1>Connexion OneDrive</h1>
+    <p>Ouvrez <strong id="url"></strong> sur votre téléphone ou PC</p>
+    <p>et saisissez le code : <strong id="code" class="code"></strong></p>
+    <p id="loginMsg" class="msg"></p>
+  </section>
+
+  <section id="browser" class="screen hidden">
+    <div class="toolbar">
+      <header id="path">OneDrive</header>
+      <div class="tools">
+        <span id="sortLabel" class="tool"></span>
+        <input id="search" type="text" placeholder="Rechercher dans ce dossier" autocomplete="off">
+      </div>
+    </div>
+    <ul id="grid"></ul>
+    <p id="status" class="msg"></p>
+    <p class="hint">Rouge : recherche · Jaune : tri · Vert : diaporama · Bleu : dossier précédent · 1 à 5 : colonnes</p>
+  </section>
+
+  <section id="viewer" class="screen hidden">
+    <img id="photo" class="hidden" alt="">
+    <video id="video" class="hidden" controls></video>
+    <div id="caption"></div>
+    <div id="slideIndicator" class="hidden"></div>
+    <p class="hint viewer-hint">Rouge : rotation · Pause : mettre en pause · ↑↓ : durée (diaporama) · Bleu : retour à la navigation</p>
+  </section>
+
+  <section id="confirm" class="overlay hidden">
+    <div class="box">
+      <p>Fermer OneDrive Viewer ?</p>
+      <div class="choices">
+        <span id="btnYes" class="choice">Oui</span>
+        <span id="btnNo" class="choice">Non</span>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    // Affiche toute erreur JavaScript (même de lecture du script) à l'écran
+    window.onerror = function (msg, src, line) {
+      var box = document.getElementById('loginMsg');
+      var login = document.getElementById('login');
+      login.className = 'screen';
+      box.textContent = 'Erreur JS : ' + msg + ' (ligne ' + line + ')';
+    };
+  </script>
+  <script src="app.js"></script>
+</body>
+</html>
