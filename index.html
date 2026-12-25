@@ -8,9 +8,7 @@
 </head>
 <body>
   <section id="login" class="screen hidden">
-    <h1>Connexion OneDrive</h1>
-    <p>Ouvrez <strong id="url"></strong> sur votre téléphone ou PC</p>
-    <p>et saisissez le code : <strong id="code" class="code"></strong></p>
+    <h1 id="loginTitle"></h1>
     <p id="loginMsg" class="msg"></p>
   </section>
 
@@ -19,12 +17,13 @@
       <header id="path">OneDrive</header>
       <div class="tools">
         <span id="sortLabel" class="tool"></span>
-        <input id="search" type="text" placeholder="Rechercher dans ce dossier" autocomplete="off">
+        <span id="scopeLabel" class="tool"></span>
+        <input id="search" type="text" autocomplete="off">
       </div>
     </div>
     <ul id="grid"></ul>
     <p id="status" class="msg"></p>
-    <p class="hint">Rouge : recherche · Jaune : tri · Vert : diaporama · Bleu : dossier précédent · 1 à 5 : colonnes</p>
+    <p id="hintBrowser" class="hint"></p>
   </section>
 
   <section id="viewer" class="screen hidden">
@@ -32,15 +31,16 @@
     <video id="video" class="hidden" controls></video>
     <div id="caption"></div>
     <div id="slideIndicator" class="hidden"></div>
-    <p class="hint viewer-hint">Rouge : rotation · Pause : mettre en pause · ↑↓ : durée (diaporama) · Bleu : retour à la navigation</p>
+    <p id="hintViewer" class="hint viewer-hint"></p>
   </section>
 
   <section id="confirm" class="overlay hidden">
     <div class="box">
-      <p>Fermer OneDrive Viewer ?</p>
+      <p id="confirmText"></p>
       <div class="choices">
-        <span id="btnYes" class="choice">Oui</span>
-        <span id="btnNo" class="choice">Non</span>
+        <span id="btnYes" class="choice"></span>
+        <span id="btnLogout" class="choice"></span>
+        <span id="btnNo" class="choice"></span>
       </div>
     </div>
   </section>
@@ -51,7 +51,7 @@
       var box = document.getElementById('loginMsg');
       var login = document.getElementById('login');
       login.className = 'screen';
-      box.textContent = 'Erreur JS : ' + msg + ' (ligne ' + line + ')';
+      box.textContent = 'JS error: ' + msg + ' (line ' + line + ')';
     };
   </script>
   <script src="app.js"></script>
