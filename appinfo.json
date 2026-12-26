@@ -1,0 +1,14 @@
+{
+  "id": "com.benjaminr78.onedriveviewer",
+  "version": "1.0.0",
+  "vendor": "Perso",
+  "type": "web",
+  "main": "index.html",
+  "title": "OneDrive Viewer",
+  "icon": "icon.png",
+  "largeIcon": "large_icon.png",
+  "bgColor": "#FFFFFF",
+  "requiredACG": [],
+  "splashBackground": "splash.png",
+  "iconColor": "#FFFFFF"
+}
